@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Clarity Engine</title>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 20px;
+      color: #111;
+      line-height: 1.6;
+    }
+
+    h1 {
+      margin-bottom: 4px;
+    }
+
+    .sub {
+      color: #555;
+      margin-bottom: 30px;
+    }
+
+    .question {
+      margin-bottom: 22px;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .result {
+      display: none;
+      margin-top: 40px;
+      border-top: 1px solid #eee;
+      padding-top: 30px;
+    }
+
+    .primary {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 14px 0;
+    }
+
+    .muted {
+      color: #555;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>One clear action. No second-guessing.</h1>
+<div class="sub">
+  For solo business coaches who feel busy but aren’t sure what to focus on today.
+</div>
+
+<form id="clarityForm">
+
+  <div class="question">
+    <label>Which best describes your current business situation?</label>
+    <select id="phase">
+      <option>Not making consistent money</option>
+      <option>Some money but unstable</option>
+      <option>Consistent money and want to grow</option>
+      <option>Scaling and optimizing systems</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>What’s your average monthly revenue?</label>
+    <select id="revenue">
+      <option>$0–$500</option>
+      <option>$500–$2k</option>
+      <option>$2k–$10k</option>
+      <option>$10k+</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>How would you describe your lead flow?</label>
+    <select id="leads">
+      <option>Almost no leads</option>
+      <option>Some leads but inconsistent</option>
+      <option>Enough leads but poor quality</option>
+      <option>Plenty of good leads</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>Which best describes your offer?</label>
+    <select id="offer">
+      <option>Still experimenting</option>
+      <option>A few people bought it</option>
+      <option>It sells consistently</option>
+      <option>It sells easily</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>How many hours per week can you dedicate to improving the business (not client work)?</label>
+    <select id="time">
+      <option>Less than 5</option>
+      <option>5–10</option>
+      <option>10–20</option>
+      <option>20+</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>Your current energy levels are best described as:</label>
+    <select id="energy">
+      <option>Drained / burnt out</option>
+      <option>Low but manageable</option>
+      <option>Normal</option>
+      <option>High and focused</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>How overwhelmed do you feel right now?</label>
+    <select id="overwhelm">
+      <option>Extremely overwhelmed</option>
+      <option>Somewhat overwhelmed</option>
+      <option>Mostly calm</option>
+      <option>Very clear and focused</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>How confident do you feel in your current decisions?</label>
+    <select id="confidence">
+      <option>Very unsure</option>
+      <option>Somewhat unsure</option>
+      <option>Mostly confident</option>
+      <option>Very confident</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>What’s pulling your attention the most right now?</label>
+    <select id="conflict">
+      <option>Too many ideas</option>
+      <option>Client work</option>
+      <option>Lack of clarity</option>
+      <option>Fear of wasting time</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>When you get advice, what usually happens?</label>
+    <select id="execution">
+      <option>I overthink and delay</option>
+      <option>I start but don’t finish</option>
+      <option>I execute most things</option>
+      <option>I execute immediately</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>Do you have a consistent follow-up process?</label>
+    <select id="followup">
+      <option>No, it’s manual and random</option>
+      <option>Somewhat, but inconsistent</option>
+      <option>Yes, but basic</option>
+      <option>Yes, and it’s reliable</option>
+    </select>
+  </div>
+
+  <div class="question">
+    <label>How comfortable are you with risk right now?</label>
+    <select id="risk">
+      <option>Very risk-averse</option>
+      <option>Slightly cautious</option>
+      <option>Comfortable</option>
+      <option>Aggressive</option>
+    </select>
+  </div>
+
+  <button type="submit">Get my focus for today</button>
+</form>
+
+<div class="result" id="result">
+  <div class="muted">Today, focus on this:</div>
+  <div class="primary" id="action"></div>
+
+  <div class="muted">Why this matters:</div>
+  <p id="reason"></p>
+
+  <div class="muted">What to ignore today:</div>
+  <p id="ignore"></p>
+
+  <p class="muted"><strong id="confidenceLine"></strong></p>
+</div>
+
+<script type="module">
+  import { getDecision } from "./decisionEngine.js";
+
+  const form = document.getElementById("clarityForm");
+  const result = document.getElementById("result");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault(); // CRITICAL: stops refresh
+
+    const state = {
+      phase: document.getElementById("phase").value,
+      revenue: document.getElementById("revenue").value,
+      leadFlow: document.getElementById("leads").value,
+      offer: document.getElementById("offer").value,
+      time: document.getElementById("time").value,
+      energy: document.getElementById("energy").value,
+      overwhelm: document.getElementById("overwhelm").value,
+      confidence: document.getElementById("confidence").value,
+      conflict: document.getElementById("conflict").value,
+      execution: document.getElementById("execution").value,
+      followup: document.getElementById("followup").value,
+      risk: document.getElementById("risk").value
+    };
+
+    const decision = getDecision(state);
+
+    document.getElementById("action").innerText = decision.primary_action;
+    document.getElementById("reason").innerText = decision.reason;
+    document.getElementById("ignore").innerText = decision.ignore_today;
+    document.getElementById("confidenceLine").innerText = decision.confidence_line;
+
+    form.style.display = "none";
+    result.style.display = "block";
+  });
+</script>
+
+</body>
+</html>
